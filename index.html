@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<head>
+<html>
+<title>Skill gap analyzer</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;font-family:Arial;
+ background:linear-gradient(135deg,#06142f,#0759a0);
+ color:white
+}
+.container{max-width:850px;margin:auto}
+header{text-align:center;padding:15px}
+header h1{color:#35d5ff;font-size:32px}
+.card{
+ background:white;color:#183252;padding:20px;
+ border-radius:18px;margin:15px 0;
+ box-shadow:0 6px 20px #0003
+}
+input,select{
+ width:100%;padding:12px;margin:7px 0;
+ border:1px solid #d5dfeb;border-radius:8px
+}
+.grid{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:12px
+}
+button{
+ width:100%;padding:14px;background:#087cf0;
+ color:white;border:0;border-radius:10px;
+ font-size:16px;cursor:pointer;margin-top:12px
+}
+button:hover{background:#064d9c}
+.hero{
+ background:linear-gradient(120deg,#0751a1,#09a8c8);
+ padding:22px;text-align:center;border-radius:16px
+}
+.score{font-size:48px;color:#38efb1;font-weight:bold}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;text-align:center;border-bottom:1px solid #ddd}
+th{background:#eaf3ff;color:#0755a5}
+.good{color:#07996c;font-weight:bold}
+.gap{color:#e44a65;font-weight:bold}
+.roadmap{background:#eaf5ff;padding:13px;border-radius:10px}
+footer{text-align:center;color:#bdeaff;padding:15px}
+@media(max-width:500px){
+ .grid{grid-template-columns:1fr}
+ .card{padding:14px}
+ td,th{padding:7px;font-size:12px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+<h1>🚀 SkillBridge AI</h1>
+<p>Smart Career Intelligence Dashboard</p>
+<p>From Student to Industry Ready</p>
+</header>
+
+<div class="card">
+<h2>👨‍🎓 Student Profile</h2>
+<input id="name" placeholder="Enter student name">
+
+<h3>🎯 Select Your Career Goal</h3>
+<select id="role">
+<option value="web">Web Developer</option>
+<option value="software">Software Developer</option>
+<option value="python">Python Developer</option>
+</select>
+
+<h3>💻 Your Programming Skills</h3>
+<div class="grid" id="skills"></div>
+
+<button onclick="analyze()">✨ Analyze My Career</button>
+</div>
+
+<div class="hero">
+<h3>YOUR CAREER READINESS SCORE</h3>
+<div class="score" id="score">0%</div>
+<p id="welcome">Discover your career potential!</p>
+</div>
+
+<div class="card">
+<h2>📊 Student vs Industry</h2>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>Your Level</th>
+<th>Required</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="result">
+<tr><td colspan="4">Analyze your skills to see results</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>⚠️ Your Skill Gaps</h3>
+<p id="gaps">Waiting for analysis...</p>
+
+<h3>🧠 Smart Learning Roadmap</h3>
+<div class="roadmap" id="plan">
+Your personalized learning plan appears here.
+</div>
+</div>
+
+<footer>
+Learn • Build • Achieve 🚀<br>
+SkillBridge AI – Build Your Future!
+</footer>
+
+</div>
+
+<script>
+let languages=[
+"C","C++","Java","Python",
+"HTML","CSS","JavaScript","SQL"
+];
+
+let required={
+web:[1,1,1,1,3,3,3,2],
+software:[3,3,3,2,1,1,1,2],
+python:[1,1,2,3,1,1,1,2]
+};
+
+let levels=["Beginner","Intermediate","Advanced"];
+let skillBox=document.getElementById("skills");
+
+languages.forEach(s=>{
+ skillBox.innerHTML+=`
+ <div>
+ <b>${s}</b>
+ <select id="${s}">
+ <option value="1">Beginner</option>
+ <option value="2">Intermediate</option>
+ <option value="3">Advanced</option>
+ </select>
+ </div>`;
+});
+
+function analyze(){
+
+let name=document.getElementById("name").value||"Student";
+let role=document.getElementById("role").value;
+let target=required[role];
+let gaps=[],total=0;
+let rows="";
+
+languages.forEach((s,i)=>{
+
+let level=Number(document.getElementById(s).value);
+let need=target[i];
+
+total+=Math.min(level/need,1);
+
+let status=level>=need?"Ready":"Improve";
+
+if(level<need) gaps.push(s);
+
+rows+=`
+<tr>
+<td>${s}</td>
+<td>${levels[level-1]}</td>
+<td>${levels[need-1]}</td>
+<td class="${level>=need?'good':'gap'}">${status}</td>
+</tr>`;
+});
+
+let score=Math.round(total/8*100);
+
+document.getElementById("score").innerHTML=score+"%";
+document.getElementById("welcome").innerHTML=
+"Great work, "+name+"! Your "+document.getElementById("role").selectedOptions[0].text+" report is ready.";
+
+document.getElementById("result").innerHTML=rows;
+
+document.getElementById("gaps").innerHTML=
+gaps.length?gaps.join(" • "):"All selected skill targets achieved!";
+
+document.getElementById("plan").innerHTML=
+gaps.length?
+"📘 Focus on: "+gaps.join(", ")+
+"<br><br>🎯 Practice coding and build projects using these skills.":
+"🏆 Excellent! Build advanced projects and prepare for interviews.";
+}
+</script>
+</body>
+</html>
